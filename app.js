@@ -9,6 +9,7 @@ const tw=id=>{let w=wish();w=w.includes(id)?w.filter(x=>x!=id):[...w,id];localSt
 const logoSvg=()=>'<svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true" style="vertical-align:-7px;margin-right:7px"><rect width="100" height="100" rx="24" fill="#fff"/><path d="M26 38h48l4 40a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4z" fill="#f85606"/><path d="M38 40v-8a12 12 0 0 1 24 0v8" fill="none" stroke="#f85606" stroke-width="6" stroke-linecap="round"/><path d="M34 52l7 22 9-16 9 16 7-22" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const thmb=u=>/-v2\.jpg$/.test(u||'')?u.replace(/\.jpg$/,'.t.jpg'):u;
 const imgT=u=>'<img src="'+esc(thmb(u))+'" data-f="'+esc(u)+'" loading="lazy" decoding="async" alt="" onerror="this.onerror=null;this.src=this.dataset.f">';
+const oldp=p=>+p.old_price>+p.price?' <s style="color:#9ca3af;font-size:12px;font-weight:400;margin-left:4px">'+rs(p.old_price)+'</s>':'';
 function badge(){const b=$('#cb');if(b)b.textContent=cart().reduce((a,i)=>a+i.q,0)}
 function ev(n,d){try{window.fbq&&fbq('track',n,d);window.gtag&&gtag('event',n,d)}catch(e){}}
 function soc(){const L=[['FB','Facebook','📘'],['INSTA','Instagram','📸'],['TIKTOK','TikTok','🎵']].filter(x=>CFG[x[0]]).map(x=>'<a href="'+esc(CFG[x[0]])+'" target="_blank" rel="noopener">'+x[2]+' '+x[1]+'</a>');return L.length?'<p class="soc">'+L.join(' ')+'</p>':''}
