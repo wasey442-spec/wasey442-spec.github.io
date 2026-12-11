@@ -13,6 +13,7 @@ function add(c,h){M.insertAdjacentHTML('beforeend','<div class="'+c+'">'+h+'</di
 function wa(q){return '<br><a href="'+E(WAL(q))+'" target="_blank" rel="noopener">💬 WhatsApp par poochein</a>'}
 async function reply(q){
  const t=q.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff\s]/g,' ').replace(/\s+/g,' ').trim(),h=a=>a.some(w=>t.includes(w));
+ if(mode=='phone'&&(q.replace(/\D/g,'').length<5||/[a-z\u0600-\u06ff]{3,}/i.test(q)))mode='';
  if(mode=='phone'){let d=q.replace(/\D/g,'');if(d.startsWith('92'))d='0'+d.slice(2);if(!/^03\d{9}$/.test(d))return 'Number sahi nahi lagta. Aise likhein: 03XXXXXXXXX';
   if(Date.now()-last<3000)return 'Zara ruk kar dobara koshish karein.';last=Date.now();mode='';
   const r=await Promise.resolve(sb.rpc('track_orders',{p:d}));if(r.error)return 'Abhi order dekh nahi paya. Dobara koshish karein ya '+wa('Mera order track karna hai');
