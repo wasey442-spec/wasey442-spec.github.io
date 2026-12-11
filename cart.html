@@ -14,6 +14,7 @@ if(!/^03\d{9}$/.test(ph))return alert('Phone number sahi likhein, jaise 03001234
 if(!v('#ci')||v('#ad').length<10)return alert('Shehar aur poora address likhein');
 const t=JSON.parse(localStorage.ot||'[]').filter(x=>Date.now()-x<36e5);
 if(t.length>=3)return alert('Is device se bar bar order ho chuke hain. 1 ghante baad try karein ya humein WhatsApp karein.');
+try{const bk=await Promise.resolve(sb.rpc('blocked_number',{p:ph}));if(bk&&bk.data===true)return alert('Is number par abhi order nahi ho sakta. Meherbani karke humein WhatsApp par rabta karein.')}catch(e){}
 const total=m.total;$('#ob').disabled=true;
 const base={name:v('#n'),phone:ph,city:v('#ci'),address:v('#ad'),items:c,total};
 let SRC=null;try{const x=JSON.parse(localStorage.src||'null');if(x&&Date.now()-x.t<6048e5)SRC=x.s}catch(e){}
@@ -21,7 +22,7 @@ const b2=SRC?{...base,src:SRC}:base,ins=o=>sb.from('orders').insert(o);
 let r=await ins(m.disc?{...b2,discount:m.disc}:b2);
 if(r.error&&m.disc)r=await ins(b2);
 if(r.error&&SRC)r=await ins(base);
-if(r.error){$('#ob').disabled=false;return alert('Error: '+r.error.message)}
+if(r.error){$('#ob').disabled=false;return alert(/blocked_number/.test(r.error.message||'')?'Is number par abhi order nahi ho sakta. Meherbani karke humein WhatsApp par rabta karein.':'Error: '+r.error.message)}
 t.push(Date.now());localStorage.ot=JSON.stringify(t);ev('Purchase',{value:total,currency:'PKR'});
 const nm=v('#n'),msg='Assalam o Alaikum! Maine '+CFG.STORE+' se order kiya hai:\n'+c.map(i=>i.title+(i.size?' | '+i.size:'')+(i.color?' | '+i.color:'')+' x'+i.q).join('\n')+'\nTotal COD: '+rs(total)+'\nNaam: '+nm+'\nPhone: '+ph+'\nAddress: '+v('#ad')+', '+v('#ci');
 if(CFG.NTFY&&!NT)fetch('https://ntfy.sh/'+CFG.NTFY,{method:'POST',keepalive:true,body:'🛒 Naya order! '+rs(total)+' ('+c.length+' item)'}).catch(()=>{});
