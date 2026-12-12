@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="admin.json"><meta name="theme-color" content="#064e3b"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css?v=8"><style>
+body{margin:0;background:#f4f6f5;color:#1f2937;font-family:system-ui,-apple-system,sans-serif}
+.sh{background:#064e3b;color:#fff;padding:14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}.sh a{color:#f3d98b;text-decoration:none;font-weight:700}.sh b{flex:1;font-size:18px}
+.sw{padding:12px;max-width:760px;margin:0 auto}
+.sw input,.sw select,.sw textarea{width:100%;box-sizing:border-box;border:1px solid #d1d5db;border-radius:10px;padding:10px;font-size:15px;margin:4px 0;background:#fff}
+.sw textarea{min-height:130px;font-family:inherit}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.c{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08);cursor:pointer;border:0;text-align:left;padding:0}
+.c img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#e5e7eb}.c div{padding:8px;font-size:14px}.c b{color:#047857}.c small{color:#b45309}
+.tb{display:flex;gap:6px;margin:10px 0;overflow-x:auto}.tb button{flex:1;white-space:nowrap;border:1px solid #d1d5db;background:#fff;border-radius:10px;padding:10px 8px;font-weight:700;font-size:14px}.tb button.on{background:#047857;color:#fff;border-color:#047857}
+.bx{background:#fff;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.bx small{color:#6b7280;display:block;margin:4px 0}
+.bt{display:block;width:100%;box-sizing:border-box;border:0;border-radius:10px;padding:12px;margin:6px 0;font-size:15px;font-weight:700;color:#fff;background:#047857}.bt.g2{background:#475569}.bt.p{background:#7c3aed}.bt.t{background:#0f766e}
+.pr{height:8px;background:#e5e7eb;border-radius:6px;overflow:hidden;margin:8px 0}.pr i{display:block;height:100%;width:0;background:#047857}
+video,.pv img{width:100%;border-radius:12px;background:#000;max-height:70vh}
+.ts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:20px;z-index:20;font-size:14px}
+</style><title>Social Studio</title></head><body><div id="app"><div class="sw"><p>Load ho raha hai...</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+const PL={tt:{n:'TikTok',ic:'🎵',w:1080,h:1920,cta:'Order ke liye link bio mein',note:'TikTok caption ka link clickable nahi hota, isliye caption mein "link bio mein" likha hai. Bio mein link tab lagta hai jab account Business ho ya 1,000 followers hon.'},
+ig:{n:'Instagram',ic:'📸',w:1080,h:1920,cta:'Order ke liye bio ka link kholein',note:'Instagram caption ka link clickable nahi hota. Sirf bio ka link clickable hai, isliye caption mein "bio ka link kholein" likha hai.'},
+fb:{n:'Facebook',ic:'📘',w:1080,h:1350,cta:'Order: link caption mein',note:'Facebook caption aur bio dono mein link clickable hota hai, isliye caption mein seedha product ka link laga hai.'},
+ch:{n:'Channel',ic:'📢',w:1080,h:1350,cta:'Order: neeche link kholein',note:'WhatsApp Channel mein link clickable hota hai. Video ya photo ke saath ye caption paste karein.'}};
+const SRC={tt:'tt',ig:'ig',fb:'fb',ch:'ch'};
+const HT={wallet:'#wallet #mensfashion #leatherwallet',watch:'#watch #menswatch #watches',ring:'#ring #jewellery #fashionjewellery',shoe:'#shoes #footwear #mensshoes',track:'#tracksuit #winterwear #mensfashion',suit:'#winterwear #mensfashion',bag:'#bag #handbag #ladiesbag',belt:'#belt #mensfashion',perfume:'#perfume #fragrance',sunglass:'#sunglasses #mensfashion',glove:'#gloves #winterwear',shawl:'#shawl #winterwear',lamp:'#homedecor #ledlamp',led:'#homedecor #ledlamp',storage:'#homeorganization #storagebag'};
+let PR=[],cur=null,plat='tt',busy=false,OUT={};
+const VD=()=>window.VD||15,ENDL=3;
+function toast(t){const e=document.createElement('div');e.className='ts';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function cpy(t,m){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(m||'📋 Copy ho gaya'),()=>prompt('Ye copy karein:',t))}
+function tags(p){const t=(p.title+' '+(p.category||'')).toLowerCase(),h=[];for(const k in HT)if(t.includes(k)&&!h.includes(HT[k]))h.push(HT[k]);return h.join(' ')}
+function bullets(p,n){return String(p.descr||'').split('\n').map(x=>x.replace(/^[-•\s]+/,'').replace(/\s+/g,' ').trim()).filter(x=>x&&x.length<70).slice(0,n)}
+function price(p){return rs(p.price)+(+p.old_price>+p.price?' (pehle '+rs(p.old_price)+')':'')}
+function cap(p,k){const u=location.origin+'/product.html?id='+p.id+'&src='+SRC[k],pr=price(p),h=tags(p),b=bullets(p,3).map(x=>'✅ '+x).join('\n');
+if(k=='fb')return '🛍️ '+p.title+'\n💰 '+pr+(b?'\n'+b:'')+'\n🚚 Cash on Delivery, poore Pakistan mein\n👉 Order yahan: '+u+'\n\n'+(h+' #WaseyStore #Pakistan #CashOnDelivery').trim();
+if(k=='ch')return '🛍️ '+p.title+'\n💰 '+pr+(b?'\n'+b:'')+'\n🚚 Cash on Delivery\n👉 '+u;
+if(k=='ig')return '🛍️ '+p.title+'\n💰 '+pr+'\n🚚 Cash on Delivery, poore Pakistan mein\n👉 Order ke liye bio ka link kholein\n.\n.\n'+(h+' #WaseyStore #Pakistan #OnlineShoppingPakistan #CashOnDelivery #ShopNow').trim();
+return '🔥 '+p.title+'\n'+pr+' · Cash on Delivery 🚚\nLink bio mein 👆\n'+(h+' #WaseyStore #Pakistan #CashOnDelivery #fyp').trim()}
+function script(p){const sh=String(p.title).split(' ').slice(0,5).join(' '),d=bullets(p,3);return '🎬 Apni awaaz ka 15 second ka video (khara/9:16)\n\n0-3 sec: Product haath mein dikhayein: "Ye dekhiye, '+sh+'!"\n3-8 sec: Close-up (material, size, colour).'+(d.length?' Khaas baatein: '+d.join('; ')+'.':'')+'\n8-12 sec: "Sirf '+rs(p.price)+', Cash on Delivery, poore Pakistan mein!"\n12-15 sec: "Order ke liye link bio mein hai."\n\nTip: din ki roshni, saaf background, aur sirf wohi baat bolein jo product mein sach ho.'}
+async function init(){const s=await sb.auth.getSession();if(!s.data||!s.data.session){$('#app').innerHTML='<div class="sw"><div class="bx"><h3>Pehle admin login karein</h3><small>Is page ke liye admin login chahiye.</small><a class="bt" style="text-decoration:none;text-align:center" href="panel.html">Admin kholein</a></div></div>';return}
+const r=await sb.from('products').select('id,title,price,old_price,images,descr,category,active,soldout').order('id',{ascending:false});if(r.error){$('#app').innerHTML='<div class="sw"><div class="bx">Products load nahi hue. Dobara koshish karein.</div></div>';return}
+PR=r.data||[];showList()}
+function showList(){const q=($('#q')||{}).value||'',all=($('#fl')||{}).value=='all';const L=PR.filter(p=>(all||(p.active&&!p.soldout))&&(!q||String(p.title).toLowerCase().includes(q.toLowerCase())));
+$('#app').innerHTML='<div class="sh"><a href="panel.html">← Admin</a><b>🎬 Social Studio</b></div><div class="sw"><small style="color:#6b7280">Product chunein. Phir TikTok, Instagram, Facebook ya Channel ke liye video aur caption milega.</small><input id="q" placeholder="🔍 Product dhoondhein" value="'+esc(q)+'" oninput="showList()"><select id="fl" onchange="showList()"><option value="act">Sirf chalu products</option><option value="all"'+(all?' selected':'')+'>Sab (hidden aur Sold Out bhi)</option></select><div class="g">'+(L.map(p=>'<button type="button" class="c" onclick="openP('+p.id+')"><img loading="lazy" alt="" src="'+esc((p.images||[])[0]||'')+'"><div>'+esc(p.title)+'<br><b>'+rs(p.price)+'</b>'+(!p.active?'<br><small>Hidden</small>':p.soldout?'<br><small>Sold Out</small>':'')+'</div></button>').join('')||'<p>Koi product nahi mila.</p>')+'</div></div>';const e=$('#q');if(e&&q){e.focus();e.setSelectionRange(q.length,q.length)}}
+function openP(id){cur=PR.find(p=>p.id==id);if(!cur)return;plat='tt';OUT={};det()}
+function det(){const p=cur,c=PL[plat],bio=location.origin+'/?src='+plat;
+$('#app').innerHTML='<div class="sh"><a href="#" onclick="showList();return false">← Products</a><b>'+esc(p.title).slice(0,40)+'</b></div><div class="sw"><div class="tb">'+Object.keys(PL).map(k=>'<button type="button" class="'+(k==plat?'on':'')+'" onclick="sp(\''+k+'\')">'+PL[k].ic+' '+PL[k].n+'</button>').join('')+'</div>'
++'<div class="bx"><b>'+c.ic+' '+c.n+'</b><small>'+esc(c.note)+'</small>'+((plat=='tt'||plat=='ig')?'<button type="button" class="bt g2" onclick="cpy(\''+bio+'\')">🔗 Bio ka link copy karein</button>':'')+'</div>'
++'<div class="bx"><b>📝 Caption / Description</b><textarea id="cp">'+esc(cap(p,plat))+'</textarea><button type="button" class="bt" onclick="cpy($(\'#cp\').value,\'📋 Caption copy ho gaya\')">📋 Caption copy karein</button></div>'
++((plat=='tt'||plat=='ig')?'<div class="bx"><b>🎤 Apni awaaz ka script</b><textarea id="sc">'+esc(script(p))+'</textarea><button type="button" class="bt g2" onclick="cpy($(\'#sc\').value,\'📋 Script copy ho gaya\')">📋 Script copy karein</button></div>':'')
++'<div class="bx"><b>🎬 Video ('+c.w+'x'+c.h+', '+VD()+' second)</b><small>Product ki asli photos se (zyada se zyada 5). Awaaz aur music nahi hogi, wo '+c.n+' mein ja kar lagayein. Video banne tak screen khuli rakhein.</small><button type="button" class="bt" id="vb" onclick="mkVideo()">🎬 Video banayein</button><div class="pr" id="pg" hidden><i></i></div><div id="vo"></div><button type="button" class="bt p" onclick="mkImage()">🖼️ Sirf image banayein</button><div id="io" class="pv"></div></div></div>'}
+function sp(k){plat=k;det()}
+const LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e7a8"/><stop offset="1" stop-color="#c8962b"/></linearGradient></defs><rect x="1" y="1" width="98" height="98" rx="25" fill="#064e3b" stroke="#d4a017" stroke-opacity=".6" stroke-width="2"/><path d="M27 38h46l4 40a4 4 0 0 1-4 4H27a4 4 0 0 1-4-4z" fill="url(#lg)"/><path d="M38 40v-8a12 12 0 0 1 24 0v8" fill="none" stroke="url(#lg)" stroke-width="6" stroke-linecap="round"/><path d="M34 52l7 22 9-16 9 16 7-22" fill="none" stroke="#064e3b" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ld=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('img'));i.src=s});
+async function imgs(p){const o=[];for(const u of (p.images||[]).slice(0,5)){try{const b=await(await fetch(u)).blob();o.push(await createImageBitmap(b))}catch(e){}}return o}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function wrap(c,t,w,mx){const W=String(t).replace(/\s+/g,' ').trim().split(' '),L=[];let l='';for(const x of W){const q=l?l+' '+x:x;if(c.measureText(q).width>w&&l){L.push(l);l=x}else l=q}if(l)L.push(l);if(L.length>mx){L.length=mx;L[mx-1]=L[mx-1].replace(/\s*\S*$/,'')+'…'}return L}
+function cover(c,im,x,y,w,h,z,pan){const s=Math.max(w/im.width,h/im.height)*z,dw=im.width*s,dh=im.height*s;c.save();rr(c,x,y,w,h,40);c.clip();c.drawImage(im,x+(w-dw)/2+pan,y+(h-dh)/2,dw,dh);c.restore()}
+function brand(c,lg,x,y,s){c.drawImage(lg,x,y,s,s);const n=String(CFG.STORE||'Wasey Store').split(' '),l=n.pop(),a=n.length?n.join(' ')+' ':'';c.textAlign='left';c.textBaseline='middle';c.font='bold '+Math.round(s*.5)+'px sans-serif';c.fillStyle='#fff';c.fillText(a,x+s+18,y+s/2);const w=c.measureText(a).width;c.fillStyle='#f3d98b';c.fillText(l,x+s+18+w,y+s/2)}
+function bg(c,W,H){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#064e3b');g.addColorStop(1,'#022c22');c.fillStyle=g;c.fillRect(0,0,W,H)}
+function frame(c,cfg,t,S){const W=cfg.w,H=cfg.h,D=S.D,p=S.p,N=S.ims.length,el=Math.min(ENDL,D*.25),seg=(D-el)/N;bg(c,W,H);
+if(t>=D-el&&!S.still){const a=Math.min(1,(t-(D-el))/.5);c.globalAlpha=a;brand(c,S.lg,W/2-250,H*.26,130);c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#fff';c.font='bold 64px sans-serif';let y=H*.26+260;wrap(c,p.title,900,2).forEach(l=>{c.fillText(l,W/2,y);y+=78});c.fillStyle='#f3d98b';c.font='bold 120px sans-serif';c.fillText(rs(p.price),W/2,y+110);
+c.fillStyle='rgba(212,160,23,.18)';rr(c,120,y+170,840,110,55);c.fill();c.strokeStyle='#d4a017';c.lineWidth=3;c.stroke();c.fillStyle='#f3d98b';c.font='bold 46px sans-serif';c.fillText('Cash on Delivery · Poore Pakistan',W/2,y+243);
+c.fillStyle='#fff';c.font='bold 52px sans-serif';c.fillText(cfg.cta,W/2,y+390);c.globalAlpha=1;return}
+const tt=S.still?1:t,i=Math.min(N-1,Math.floor(tt/seg)),lt=tt-i*seg,PY=H>1500?220:150,PH=H>1500?1000:580;brand(c,S.lg,60,H>1500?70:36,H>1500?120:96);
+const z=1+.12*(lt/seg),pan=(i%2?1:-1)*30*(lt/seg-.5);
+c.globalAlpha=1;cover(c,S.ims[i],60,PY,960,PH,z,pan);if(i>0&&lt<.4&&!S.still){c.globalAlpha=1-lt/.4;cover(c,S.ims[i-1],60,PY,960,PH,1.12,(((i-1)%2)?1:-1)*15);c.globalAlpha=1}
+c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#fff';c.font='bold 56px sans-serif';let y=PY+PH+90;wrap(c,p.title,940,2).forEach(l=>{c.fillText(l,W/2,y);y+=70});
+if(+p.old_price>+p.price){c.font='40px sans-serif';c.fillStyle='#a7c4b8';const q='Pehle '+rs(p.old_price),w=c.measureText(q).width;c.fillText(q,W/2,y+30);c.fillRect(W/2-w/2,y+19,w,4);y+=50}
+const pf=H>1500?120:105;c.fillStyle='#f3d98b';c.font='bold '+pf+'px sans-serif';c.fillText(rs(p.price),W/2,y+pf);y+=pf+35;
+c.fillStyle='rgba(212,160,23,.18)';rr(c,150,y,780,92,46);c.fill();c.strokeStyle='#d4a017';c.lineWidth=3;c.stroke();c.fillStyle='#f3d98b';c.font='bold 40px sans-serif';c.fillText('Cash on Delivery · Poore Pakistan',W/2,y+60);
+c.fillStyle='#d1fae5';c.font='bold 38px sans-serif';c.fillText(cfg.cta,W/2,y+150)}
+function out(blob,name,kind){OUT[kind]={blob,name};const u=URL.createObjectURL(blob);return u}
+function prog(t,D){const b=$('#pg');if(b){b.hidden=false;b.firstChild.style.width=Math.min(100,t/D*100)+'%'}}
+async function mkVideo(){if(busy||!cur)return;const cfg=PL[plat],D=VD();if(!window.MediaRecorder)return alert('Is Chrome mein video banane ki sahulat nahi. Chrome update karein.');
+busy=true;const vb=$('#vb');vb.disabled=true;vb.textContent='Photos load ho rahi hain...';let ims;try{ims=await imgs(cur);if(!ims.length)throw 0;}catch(e){busy=false;vb.disabled=false;vb.textContent='🎬 Video banayein';return alert('Product ki photo load nahi hui. Internet check karein.')}
+const lg=await ld('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(LOGO)),cv=document.createElement('canvas');cv.width=cfg.w;cv.height=cfg.h;const c=cv.getContext('2d'),S={p:cur,ims,lg,D};
+const mt=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));if(!mt){busy=false;vb.disabled=false;vb.textContent='🎬 Video banayein';return alert('Is Chrome mein video format support nahi. Chrome update karein.')}
+const rec=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:4000000}),ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);
+vb.textContent='Video ban rahi hai... screen khuli rakhein';frame(c,cfg,0,S);rec.start(250);const t0=performance.now();
+await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;frame(c,cfg,Math.min(t,D-.001),S);prog(t,D);if(t<D)requestAnimationFrame(tick);else res()};tick()});
+rec.stop();await done;const ext=mt.includes('mp4')?'mp4':'webm',blob=new Blob(ch,{type:mt.split(';')[0]}),name='wasey-'+plat+'-'+cur.id+'.'+ext,u=out(blob,name,'v');
+$('#vo').innerHTML='<video controls playsinline src="'+u+'"></video><button type="button" class="bt" onclick="shr(\'v\')">📲 Share karein</button><button type="button" class="bt g2" onclick="dl(\'v\')">⬇️ Download karein</button>'+(ext=='webm'?'<small>Ye video .webm format mein hai. Agar '+PL[plat].n+' ya Instagram file na le to free app CapCut mein kholein aur Export karein.</small>':'')+'<small>Awaaz aur music '+PL[plat].n+' mein ja kar lagayein.</small>';
+$('#pg').hidden=true;vb.disabled=false;vb.textContent='🎬 Dobara banayein';busy=false}
+async function mkImage(){if(!cur)return;const cfg=PL[plat];let ims;try{ims=await imgs(cur);if(!ims.length)throw 0}catch(e){return alert('Product ki photo load nahi hui.')}
+const lg=await ld('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(LOGO)),cv=document.createElement('canvas');cv.width=cfg.w;cv.height=cfg.h;const c=cv.getContext('2d');frame(c,cfg,0,{p:cur,ims:[ims[0]],lg,D:VD(),still:true});
+cv.toBlob(b=>{const u=out(b,'wasey-'+plat+'-'+cur.id+'.png','i');$('#io').innerHTML='<img alt="" src="'+u+'"><button type="button" class="bt" onclick="shr(\'i\')">📲 Share karein</button><button type="button" class="bt g2" onclick="dl(\'i\')">⬇️ Download karein</button>'},'image/png')}
+async function shr(k){const o=OUT[k];if(!o)return;const f=new File([o.blob],o.name,{type:o.blob.type});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name=='AbortError')return}dl(k)}
+function dl(k){const o=OUT[k];if(!o)return;const a=document.createElement('a');a.href=URL.createObjectURL(o.blob);a.download=o.name;document.body.appendChild(a);a.click();a.remove();toast('⬇️ Download ho gaya')}
+init();
+</script></body></html>
